@@ -2,6 +2,17 @@ import type * as React from "react";
 
 export type SortDirection = "asc" | "desc";
 
+export type ColumnPinPosition = "left" | "right";
+
+/**
+ * Which columns are pinned, by column key (`id ?? accessor`). Order inside
+ * each list is the on-screen order, left to right.
+ */
+export interface ColumnPinningState {
+  left?: string[];
+  right?: string[];
+}
+
 export interface SortStatus<T> {
   columnAccessor: Extract<keyof T, string> | (string & {});
   direction: SortDirection;
@@ -18,7 +29,12 @@ export interface DataTableColumn<T> {
   render?: (record: T, rowIndex: number) => React.ReactNode;
   textAlign?: "left" | "center" | "right";
   /** Sticky offsets use each pinned column's rendered width (measured with ResizeObserver), so any `width` works. */
-  pinned?: "left" | "right";
+  pinned?: ColumnPinPosition;
+  /**
+   * Set to `false` to hide this column's pin menu when the table is wrapped
+   * in `DataTableColumnPinMenu`. Defaults to `true`.
+   */
+  pinnable?: boolean;
   footer?: React.ReactNode | ((data: T[]) => React.ReactNode);
 }
 
@@ -71,6 +87,16 @@ export interface BaseDataTableProps<T> {
     | ((record: T, rowIndex: number) => React.CSSProperties | undefined);
   headerClassName?: string;
   headerStyle?: React.CSSProperties;
+
+  /**
+   * Pinned columns, by column key. Leave it out to start from each column's
+   * `pinned` and let the table track changes itself; pass it to control
+   * pinning (e.g. to persist a user's choice). When set, it replaces every
+   * column's `pinned`.
+   */
+  columnPinning?: ColumnPinningState;
+  /** Called when a user pins or unpins a column through `DataTableColumnPinMenu`. */
+  onColumnPinningChange?: (pinning: ColumnPinningState) => void;
 
   renderRowSubContent?: (record: T, rowIndex: number) => React.ReactNode;
   rowExpandable?: (record: T, rowIndex: number) => boolean;

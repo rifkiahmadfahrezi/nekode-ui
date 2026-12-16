@@ -1,6 +1,10 @@
 import type * as React from "react";
 import { useCallback } from "react";
-import type { DataTableColumn } from "./types";
+import type {
+  ColumnPinningState,
+  ColumnPinPosition,
+  DataTableColumn,
+} from "./types";
 
 export function getRecordId<T>(
   record: T,
@@ -20,15 +24,70 @@ export function getColumnKey<T>(col: DataTableColumn<T>): string {
   return col.id ?? col.accessor;
 }
 
+/**
+ * Orders columns as left-pinned, unpinned, right-pinned. With a `pinning`
+ * state, that state decides every column's `pinned` (and the order inside
+ * each pinned group); otherwise each column's own `pinned` is used.
+ * Columns whose pin doesn't change keep their object identity.
+ */
 export function computeOrderedColumns<T>(
   columns: DataTableColumn<T>[],
+  pinning?: ColumnPinningState | null,
 ): DataTableColumn<T>[] {
-  const left = columns.filter((c) => c.pinned === "left");
-  const right = columns.filter((c) => c.pinned === "right");
-  const middle = columns.filter(
-    (c) => c.pinned !== "left" && c.pinned !== "right",
-  );
+  if (!pinning) {
+    const left = columns.filter((c) => c.pinned === "left");
+    const right = columns.filter((c) => c.pinned === "right");
+    const middle = columns.filter(
+      (c) => c.pinned !== "left" && c.pinned !== "right",
+    );
+    return [...left, ...middle, ...right];
+  }
+
+  const byKey = new Map(columns.map((c) => [getColumnKey(c), c] as const));
+  const taken = new Set<string>();
+  const pick = (keys: string[] | undefined, position: ColumnPinPosition) => {
+    const out: DataTableColumn<T>[] = [];
+    for (const key of keys ?? []) {
+      const col = byKey.get(key);
+      if (!col || taken.has(key)) continue;
+      taken.add(key);
+      out.push(col.pinned === position ? col : { ...col, pinned: position });
+    }
+    return out;
+  };
+  const left = pick(pinning.left, "left");
+  const right = pick(pinning.right, "right");
+  const middle = columns
+    .filter((c) => !taken.has(getColumnKey(c)))
+    .map((c) => (c.pinned ? { ...c, pinned: undefined } : c));
   return [...left, ...middle, ...right];
+}
+
+/** Pinning state described by the columns' own `pinned` fields. */
+export function getColumnPinningFromColumns<T>(
+  columns: DataTableColumn<T>[],
+): ColumnPinningState {
+  return {
+    left: columns.filter((c) => c.pinned === "left").map(getColumnKey),
+    right: columns.filter((c) => c.pinned === "right").map(getColumnKey),
+  };
+}
+
+/**
+ * Returns a new pinning state with `columnKey` pinned to `position`, or
+ * unpinned when `position` is `false`. A newly pinned column lands next to
+ * the scrolling area: last of the left group, first of the right group.
+ */
+export function updateColumnPinning(
+  pinning: ColumnPinningState,
+  columnKey: string,
+  position: ColumnPinPosition | false,
+): ColumnPinningState {
+  const left = (pinning.left ?? []).filter((k) => k !== columnKey);
+  const right = (pinning.right ?? []).filter((k) => k !== columnKey);
+  if (position === "left") left.push(columnKey);
+  if (position === "right") right.unshift(columnKey);
+  return { left, right };
 }
 
 /**

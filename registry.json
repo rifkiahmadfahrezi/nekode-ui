@@ -328,7 +328,7 @@
       "name": "datatable",
       "type": "registry:ui",
       "title": "DataTable",
-      "description": "Data table with sorting, selection, column pinning, row expansion, and opt-in pagination and row context menu.",
+      "description": "Data table with sorting, selection, column pinning, row expansion, and opt-in pagination, user column pinning and row context menu.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -352,6 +352,11 @@
           "path": "src/registry/ui/datatable/DataTableAction.tsx",
           "type": "registry:ui",
           "target": "components/ui/datatable/DataTableAction.tsx"
+        },
+        {
+          "path": "src/registry/ui/datatable/DataTableColumnPinMenu.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/datatable/DataTableColumnPinMenu.tsx"
         },
         {
           "path": "src/registry/ui/datatable/DataTableContextMenu.tsx",

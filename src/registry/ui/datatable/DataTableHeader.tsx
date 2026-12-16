@@ -5,7 +5,8 @@ import * as React from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import type { DataTableColumn, SortStatus } from "./types";
+import { DataTableHeaderActionContext } from "./context";
+import type { ColumnPinPosition, DataTableColumn, SortStatus } from "./types";
 
 interface DataTableHeaderProps<T> {
   columns: DataTableColumn<T>[];
@@ -18,6 +19,7 @@ interface DataTableHeaderProps<T> {
   onSelectionChange: () => void;
   sortStatus?: SortStatus<T>;
   onSort: (col: DataTableColumn<T>) => void;
+  onPinChange: (columnKey: string, position: ColumnPinPosition | false) => void;
   getColumnKey: (col: DataTableColumn<T>) => string;
   pinnedCellStyle: (col: DataTableColumn<T>) => React.CSSProperties;
   pinnedCellClassName: (
@@ -43,6 +45,7 @@ function DataTableHeaderInner<T>(
     onSelectionChange,
     sortStatus,
     onSort,
+    onPinChange,
     getColumnKey,
     pinnedCellStyle,
     pinnedCellClassName,
@@ -53,6 +56,8 @@ function DataTableHeaderInner<T>(
   }: DataTableHeaderProps<T>,
   ref: React.Ref<HTMLTableSectionElement>,
 ) {
+  const headerAction = React.useContext(DataTableHeaderActionContext);
+
   function renderSortIcon(col: DataTableColumn<T>) {
     if (!col.sortable) return null;
     if (sortStatus?.columnAccessor !== col.accessor) {
@@ -109,7 +114,7 @@ function DataTableHeaderInner<T>(
               data-col-key={key}
               data-pinned={col.pinned}
               className={cn(
-                "bg-background",
+                "group/th bg-background",
                 pinnedCellClassName(col, "z-20"),
                 col.textAlign === "center" && "text-center",
                 col.textAlign === "right" && "text-right",
@@ -142,6 +147,12 @@ function DataTableHeaderInner<T>(
                     {col.title ?? col.accessor}
                   </span>
                 )}
+                {headerAction?.renderHeaderAction({
+                  columnKey: key,
+                  column: col,
+                  pinned: col.pinned,
+                  pin: (position) => onPinChange(key, position),
+                })}
               </div>
             </TableHead>
           );
