@@ -5,6 +5,7 @@ export * from "./combobox-field-multiple-form-demo";
 export * from "./combobox-field-playground-demo";
 export * from "./datatable-action-standalone-demo";
 export * from "./datatable-actions-demo";
+export * from "./datatable-column-pin-menu-demo";
 export * from "./datatable-demo";
 export * from "./datatable-expandable-demo";
 export * from "./datatable-pinning-demo";

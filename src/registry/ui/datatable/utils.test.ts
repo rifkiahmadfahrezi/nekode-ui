@@ -5,9 +5,11 @@ import {
   computePinOffsets,
   createSequenceColumn,
   getColumnKey,
+  getColumnPinningFromColumns,
   getPaginationRange,
   getRecordId,
   getSequenceNumber,
+  updateColumnPinning,
 } from "./utils";
 
 interface Row {
@@ -75,6 +77,60 @@ describe("computeOrderedColumns", () => {
       "c",
       "d",
     ]);
+  });
+});
+
+describe("computeOrderedColumns with a pinning state", () => {
+  const columns: DataTableColumn<Row>[] = [
+    { accessor: "a", pinned: "left" },
+    { accessor: "b" },
+    { accessor: "c" },
+    { accessor: "d" },
+  ];
+
+  it("lets the state override each column's own pinned", () => {
+    const ordered = computeOrderedColumns(columns, {
+      left: ["c"],
+      right: ["b"],
+    });
+    expect(ordered.map((c) => [c.accessor, c.pinned])).toEqual([
+      ["c", "left"],
+      ["a", undefined],
+      ["d", undefined],
+      ["b", "right"],
+    ]);
+  });
+
+  it("keeps identity for columns whose pin is unchanged and skips unknown keys", () => {
+    const ordered = computeOrderedColumns(columns, {
+      left: ["a", "missing"],
+    });
+    expect(ordered[0]).toBe(columns[0]);
+    expect(ordered[1]).toBe(columns[1]);
+    expect(ordered).toHaveLength(4);
+  });
+});
+
+describe("updateColumnPinning", () => {
+  it("pins next to the scrolling area and moves a column between sides", () => {
+    let state = updateColumnPinning({ left: ["a"], right: ["z"] }, "b", "left");
+    expect(state).toEqual({ left: ["a", "b"], right: ["z"] });
+    state = updateColumnPinning(state, "y", "right");
+    expect(state).toEqual({ left: ["a", "b"], right: ["y", "z"] });
+    state = updateColumnPinning(state, "a", "right");
+    expect(state).toEqual({ left: ["b"], right: ["a", "y", "z"] });
+    state = updateColumnPinning(state, "a", false);
+    expect(state).toEqual({ left: ["b"], right: ["y", "z"] });
+  });
+
+  it("derives the starting state from the columns", () => {
+    expect(
+      getColumnPinningFromColumns<Row>([
+        { accessor: "a", pinned: "right" },
+        { accessor: "b", id: "bee", pinned: "left" },
+        { accessor: "c" },
+      ]),
+    ).toEqual({ left: ["bee"], right: ["a"] });
   });
 });
 

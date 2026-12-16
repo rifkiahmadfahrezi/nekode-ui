@@ -11,6 +11,8 @@ import { DataTableLoader } from "./DataTableLoader";
 import { DataTableRow } from "./DataTableRow";
 import type {
   BaseDataTableProps,
+  ColumnPinningState,
+  ColumnPinPosition,
   DataTableColumn,
   RequiredSortProps,
   SortDirection,
@@ -20,11 +22,15 @@ import {
   computeOrderedColumns,
   computePinOffsets,
   getColumnKey,
+  getColumnPinningFromColumns,
   getRecordId,
+  updateColumnPinning,
   useMergedRef,
 } from "./utils";
 
 export type {
+  ColumnPinningState,
+  ColumnPinPosition,
   DataTableColumn,
   DataTablePaginationProps,
   RowContextMenuItem,
@@ -76,6 +82,8 @@ export function DataTable<
     rowRef,
     sortStatus,
     onSortStatusChange,
+    columnPinning,
+    onColumnPinningChange,
     children,
   } = props as BaseDataTableProps<T> & SortProps<T>;
 
@@ -298,9 +306,28 @@ export function DataTable<
 
   /* -------------------------------- Pinning -------------------------------- */
 
+  // `null` until a user pins something: columns' own `pinned` applies.
+  const [internalPinning, setInternalPinning] =
+    React.useState<ColumnPinningState | null>(null);
+  const effectivePinning =
+    columnPinning !== undefined ? columnPinning : internalPinning;
+
   const orderedColumns = React.useMemo(
-    () => computeOrderedColumns(columns),
-    [columns],
+    () => computeOrderedColumns(columns, effectivePinning),
+    [columns, effectivePinning],
+  );
+
+  const handlePinChange = React.useCallback(
+    (columnKey: string, position: ColumnPinPosition | false) => {
+      const next = updateColumnPinning(
+        effectivePinning ?? getColumnPinningFromColumns(columns),
+        columnKey,
+        position,
+      );
+      if (columnPinning === undefined) setInternalPinning(next);
+      onColumnPinningChange?.(next);
+    },
+    [effectivePinning, columns, columnPinning, onColumnPinningChange],
   );
   const leadingGutter =
     (selectable ? SELECTION_COL_WIDTH : 0) +
@@ -495,6 +522,7 @@ export function DataTable<
               onSelectionChange={handleToggleAll}
               sortStatus={sortStatus}
               onSort={handleSort}
+              onPinChange={handlePinChange}
               getColumnKey={getColumnKey}
               pinnedCellStyle={pinnedCellStyle}
               pinnedCellClassName={pinnedCellClassName}

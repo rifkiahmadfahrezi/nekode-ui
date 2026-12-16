@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { DataTable } from "./DataTable";
+import { DataTableColumnPinMenu } from "./DataTableColumnPinMenu";
 import { DataTableContextMenu } from "./DataTableContextMenu";
 import { DataTablePagination } from "./DataTablePagination";
 import type { DataTableColumn } from "./types";
@@ -329,6 +330,74 @@ describe("DataTable", () => {
       left: "230px",
     });
     rect.mockRestore();
+  });
+
+  it("lets users pin and unpin any column from its header menu", async () => {
+    const user = userEvent.setup();
+    const onColumnPinningChange = vi.fn();
+    render(
+      <DataTableColumnPinMenu>
+        <DataTable
+          data={data}
+          idAccessor="id"
+          onColumnPinningChange={onColumnPinningChange}
+          columns={[
+            { accessor: "id", title: "Id", pinnable: false },
+            { accessor: "name", title: "Name" },
+          ]}
+        />
+      </DataTableColumnPinMenu>,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Pin options for Id" }),
+    ).not.toBeInTheDocument();
+
+    const headerNames = () =>
+      screen.getAllByRole("columnheader").map((th) => th.textContent);
+    expect(headerNames()).toEqual(["Id", "Name"]);
+
+    await user.click(
+      screen.getByRole("button", { name: "Pin options for Name" }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Pin to left" }),
+    );
+
+    expect(onColumnPinningChange).toHaveBeenLastCalledWith({
+      left: ["name"],
+      right: [],
+    });
+    expect(headerNames()).toEqual(["Name", "Id"]);
+    const nameHeader = screen.getByRole("columnheader", { name: /Name/ });
+    expect(nameHeader).toHaveAttribute("data-pinned", "left");
+    expect(nameHeader).toHaveStyle({ position: "sticky" });
+
+    await user.click(
+      screen.getByRole("button", { name: "Pin options for Name" }),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: "Unpin" }));
+    expect(onColumnPinningChange).toHaveBeenLastCalledWith({
+      left: [],
+      right: [],
+    });
+    expect(headerNames()).toEqual(["Id", "Name"]);
+  });
+
+  it("follows a controlled columnPinning over each column's pinned", () => {
+    render(
+      <DataTable
+        data={data}
+        idAccessor="id"
+        columnPinning={{ right: ["id"] }}
+        columns={[
+          { accessor: "id", title: "Id", pinned: "left" },
+          { accessor: "name", title: "Name" },
+        ]}
+      />,
+    );
+    const headers = screen.getAllByRole("columnheader");
+    expect(headers.map((th) => th.textContent)).toEqual(["Name", "Id"]);
+    expect(headers[1]).toHaveAttribute("data-pinned", "right");
   });
 
   it("re-renders only the toggled row when selection changes", async () => {

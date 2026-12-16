@@ -5,7 +5,7 @@ description: A data table with sorting, selection, column pinning, and expandabl
 
 `DataTable` renders tabular data without you wiring up sorting, selection, or pagination by hand. The core wraps `Table` and `Checkbox`, and splits its internals into memoized pieces so toggling one row's selection doesn't re-render the other 500. Reach for it whenever a page needs more than a static table: bulk actions, a column pinned while the rest scrolls, or rows that expand into detail.
 
-Features that pull in heavier primitives are separate components you compose in only when you need them: [`DataTablePagination`](#datatablepagination), [`DataTableRecordsPerPage`](#datatablerecordsperpage) (uses `Select`), [`DataTableContextMenu`](#datatablecontextmenu) (uses `ContextMenu`), and [`DataTableAction`](#datatableaction) (uses `DropdownMenu`). A table that only renders a list never ships their code: the core is about 22 KB gzipped, versus about 74 KB with every part included.
+Features that pull in heavier primitives are separate components you compose in only when you need them: [`DataTablePagination`](#datatablepagination), [`DataTableRecordsPerPage`](#datatablerecordsperpage) (uses `Select`), [`DataTableContextMenu`](#datatablecontextmenu) (uses `ContextMenu`), [`DataTableColumnPinMenu`](#datatablecolumnpinmenu) (uses `DropdownMenu`), and [`DataTableAction`](#datatableaction) (uses `DropdownMenu`). A table that only renders a list never ships their code: the core is about 22 KB gzipped, versus about 74 KB with every part included.
 
 ## Installation
 
@@ -51,10 +51,33 @@ Pass the [selection props](#selection), `selectedRecords` and `onSelectedRecords
 
 ### Column pinning
 
-Set [`pinned`](#datatablecolumn) to `"left"` or `"right"` on any column. Pinned columns group to their edge in the order they appear in `columns`: every `"left"` column first, every `"right"` column last. They also get a subtle shadow divider where they meet the scrolling columns. Sticky offsets come from each pinned header's rendered width, measured with `ResizeObserver`, so `width` can be a number, a string like `"20%"`, or omitted, and the offsets stay exact when content or the container resizes.
+Set [`pinned`](#datatablecolumn) to `"left"` or `"right"` on any column. Pinned columns group to their edge in the order they appear in `columns`: every `"left"` column first, every `"right"` column last. They also get a subtle shadow divider where they meet the scrolling columns. Sticky offsets come from each pinned header's rendered width, measured with `ResizeObserver`, so `width` can be a number, a string like `"20%"`, or omitted, and the offsets stay exact when content or the container resizes. To let users choose which columns to pin, see [User-defined column pinning](#user-defined-column-pinning).
 
 <ComponentPreview path="src/registry/demos/datatable-pinning-demo.tsx" allowFullscreen>
   <DataTablePinningDemo />
+</ComponentPreview>
+
+### User-defined column pinning
+
+Wrap the table in [`DataTableColumnPinMenu`](#datatablecolumnpinmenu) and every header gets a pin button, so users can pin any column to the left or right edge, move it to the other side, or unpin it. Unpinned headers only show the button on hover or keyboard focus (always on touch screens); pinned headers keep a filled pin visible.
+
+```tsx
+const [pinning, setPinning] = React.useState<ColumnPinningState>({ left: ["id"] });
+
+<DataTableColumnPinMenu>
+  <DataTable
+    data={rows}
+    columns={columns}
+    columnPinning={pinning}
+    onColumnPinningChange={setPinning}
+  />
+</DataTableColumnPinMenu>
+```
+
+The table owns the pin state, so the wrapper works without any props: it starts from each column's `pinned` and tracks changes itself. Pass [`columnPinning`/`onColumnPinningChange`](#column-pinning-1) to control it, for example to save a user's layout to `localStorage` or their profile and restore it on the next visit. A newly pinned column lands next to the scrolling area: last in the left group, first in the right group. Set `pinnable: false` on a column (like the invoice id below) to leave it without a menu.
+
+<ComponentPreview path="src/registry/demos/datatable-column-pin-menu-demo.tsx" allowFullscreen>
+  <DataTableColumnPinMenuDemo />
 </ComponentPreview>
 
 ### Sticky header, scrolling body, and column footers
@@ -146,6 +169,7 @@ The [ref props](#refs), `headerRef`, `bodyRef`, `tableRef`, and `scrollViewportR
 - Every checkbox carries its own `aria-label`: `"Select all records"` on the header, `"Select record N"` per row.
 - Sort toggles and the expand chevron are real `<button>` elements. They're keyboard-focusable and respond to Enter and Space without extra wiring. The sort direction icons (`ArrowUp`/`ArrowDown`/`ChevronsUpDown`) are purely visual.
 - `DataTableContextMenu` and the `DataTableAction` dropdown both render through shadcn's menu primitives, which handle roving focus, arrow-key navigation, `Escape` to close, and correct `role="menu"`/`role="menuitem"` semantics without any extra work on your side.
+- Each `DataTableColumnPinMenu` button is a real `<button>` with an `aria-label` naming its column ("Pin options for Customer"). It stays reachable by Tab even while visually hidden on unpinned headers, and shows up as soon as it's focused.
 - The loading overlay (`fetching`) is visual only. It doesn't announce anything to assistive tech. Wire up your own `aria-live` region around the table if that matters for your users.
 - A row itself (the `<tr>`) is clickable via `onRowClick` or `expandOnRowClick`, but a table row isn't a native interactive element. It's not keyboard-focusable, and screen readers won't announce it as actionable. If a row click is the only way to reach some functionality, also expose it through a real button (the expand chevron, a `DataTableAction` item) so keyboard and screen reader users aren't stuck.
 
@@ -200,6 +224,13 @@ The [ref props](#refs), `headerRef`, `bodyRef`, `tableRef`, and `scrollViewportR
 | `expandedRecordIds` | `React.Key[]` | — | Controlled set of expanded row ids. Omit to let the table manage expansion itself. |
 | `onExpandedRecordIdsChange` | `(ids: React.Key[]) => void` | — | Required alongside `expandedRecordIds` for controlled expansion. |
 
+#### Column pinning
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `columnPinning` | `ColumnPinningState` | — | Controlled pin state: `{ left?: string[]; right?: string[] }` of column keys (`id ?? accessor`), in on-screen order. When set, it replaces every column's own `pinned`. Omit it to start from `pinned` and let the table track changes. |
+| `onColumnPinningChange` | `(pinning: ColumnPinningState) => void` | — | Called when a user pins, moves, or unpins a column through [`DataTableColumnPinMenu`](#datatablecolumnpinmenu). |
+
 #### Pagination
 
 | Prop | Type | Default | Description |
@@ -241,7 +272,8 @@ The [ref props](#refs), `headerRef`, `bodyRef`, `tableRef`, and `scrollViewportR
 | `render` | `(record: T, rowIndex: number) => React.ReactNode` | `String(record[accessor])` | Custom cell renderer. |
 | `width` | `number \| string` | — | Fixed column width. |
 | `sortable` | `boolean` | `false` | Shows a sort arrow in the header and makes it clickable. |
-| `pinned` | `"left" \| "right"` | — | Pins the column to an edge. See [Column pinning](#column-pinning). |
+| `pinned` | `"left" \| "right"` | — | Pins the column to an edge. See [Column pinning](#column-pinning). Ignored when `columnPinning` is passed. |
+| `pinnable` | `boolean` | `true` | Set to `false` to hide this column's pin button inside [`DataTableColumnPinMenu`](#datatablecolumnpinmenu). |
 | `footer` | `React.ReactNode \| ((data: T[]) => React.ReactNode)` | — | Footer cell content. Renders a `<tfoot>` row automatically if any column defines one. |
 | `textAlign` | `"left" \| "center" \| "right"` | `"left"` | Text alignment for the header and every cell in this column. |
 | `className` | `string` | — | Class applied to both the `<th>` and every `<td>` in this column. |
@@ -317,6 +349,18 @@ const getRowActions = (user: User) => {
 | `pagination.onRecordsPerPageChange` / `recordsPerPageOptions` | `<DataTableRecordsPerPage value={recordsPerPage} onValueChange={...} options={...} />` inside `DataTablePagination` |
 | `rowContextMenu={getActions}` | wrap the table: `<DataTableContextMenu items={getActions}>…</DataTableContextMenu>` |
 | `footerRef={ref}` | `ref={ref}` on `DataTablePagination` |
+
+## DataTableColumnPinMenu
+
+Wraps a `DataTable` and adds a pin button to each column header, with "Pin to left", "Pin to right", and "Unpin". It only renders the buttons; the pin state lives in the table (see [Column pinning](#column-pinning-1) props). It's a separate component so tables without user pinning never ship `DropdownMenu`. It nests with `DataTableContextMenu` in either order.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `children` | `React.ReactNode` | — | The `DataTable` to wrap. |
+| `labels` | `{ pinLeft?, pinRight?, unpin?: React.ReactNode; trigger?: (columnTitle: string) => string }` | English labels | Menu text, e.g. for another language. `trigger` builds each button's `aria-label` (default `"Pin options for {title}"`). |
+| `className` | `string` | — | Class applied to every header's pin button. |
+
+`updateColumnPinning(state, columnKey, position | false)` and `getColumnPinningFromColumns(columns)` are exported too, for building your own pin controls (e.g. a toolbar) on top of a controlled `columnPinning`.
 
 ---
 
