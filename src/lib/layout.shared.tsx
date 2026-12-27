@@ -26,6 +26,11 @@ export function baseOptions(): BaseLayoutProps {
         secondary: false,
       },
       {
+        text: "Theme Generator",
+        url: "/theme-generator",
+        secondary: false,
+      },
+      {
         text: "Blocks",
         url: "/blocks",
         secondary: false,

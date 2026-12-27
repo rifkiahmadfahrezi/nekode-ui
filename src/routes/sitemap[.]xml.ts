@@ -2,7 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/seo";
 import { source } from "@/lib/source";
 
-const staticRoutes = ["/", "/blocks", "/form-generator", "/template"];
+const staticRoutes = [
+  "/",
+  "/blocks",
+  "/form-generator",
+  "/theme-generator",
+  "/template",
+];
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
