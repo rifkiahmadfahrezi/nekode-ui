@@ -17,10 +17,13 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TemplateRouteImport } from './routes/template'
+import { Route as ThemeGeneratorRouteImport } from './routes/theme-generator'
+import { Route as ThemePreviewRouteImport } from './routes/theme-preview'
 import { Route as ApiSearchRouteImport } from './routes/api/search'
 import { Route as DocsSplatRouteImport } from './routes/docs/$'
 import { Route as DocsChar123Char125DotmdRouteImport } from './routes/docs/{$}[.]md'
 import { Route as RStyleNameRouteImport } from './routes/r/$style/$name'
+import { Route as RThemeFileRouteImport } from './routes/r/theme.$file'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -62,6 +65,16 @@ const TemplateRoute = TemplateRouteImport.update({
   path: '/template',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ThemeGeneratorRoute = ThemeGeneratorRouteImport.update({
+  id: '/theme-generator',
+  path: '/theme-generator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ThemePreviewRoute = ThemePreviewRouteImport.update({
+  id: '/theme-preview',
+  path: '/theme-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSearchRoute = ApiSearchRouteImport.update({
   id: '/api/search',
   path: '/api/search',
@@ -82,6 +95,11 @@ const RStyleNameRoute = RStyleNameRouteImport.update({
   path: '/r/$style/$name',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RThemeFileRoute = RThemeFileRouteImport.update({
+  id: '/r/theme/$file',
+  path: '/r/theme/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -92,10 +110,13 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/template': typeof TemplateRoute
+  '/theme-generator': typeof ThemeGeneratorRoute
+  '/theme-preview': typeof ThemePreviewRoute
   '/api/search': typeof ApiSearchRoute
   '/docs/$': typeof DocsSplatRoute
   '/docs/{$}.md': typeof DocsChar123Char125DotmdRoute
   '/r/$style/$name': typeof RStyleNameRoute
+  '/r/theme/$file': typeof RThemeFileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -106,10 +127,13 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/template': typeof TemplateRoute
+  '/theme-generator': typeof ThemeGeneratorRoute
+  '/theme-preview': typeof ThemePreviewRoute
   '/api/search': typeof ApiSearchRoute
   '/docs/$': typeof DocsSplatRoute
   '/docs/{$}.md': typeof DocsChar123Char125DotmdRoute
   '/r/$style/$name': typeof RStyleNameRoute
+  '/r/theme/$file': typeof RThemeFileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -121,10 +145,13 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/template': typeof TemplateRoute
+  '/theme-generator': typeof ThemeGeneratorRoute
+  '/theme-preview': typeof ThemePreviewRoute
   '/api/search': typeof ApiSearchRoute
   '/docs/$': typeof DocsSplatRoute
   '/docs/{$}.md': typeof DocsChar123Char125DotmdRoute
   '/r/$style/$name': typeof RStyleNameRoute
+  '/r/theme/$file': typeof RThemeFileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -137,10 +164,13 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/template'
+    | '/theme-generator'
+    | '/theme-preview'
     | '/api/search'
     | '/docs/$'
     | '/docs/{$}.md'
     | '/r/$style/$name'
+    | '/r/theme/$file'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -151,10 +181,13 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/template'
+    | '/theme-generator'
+    | '/theme-preview'
     | '/api/search'
     | '/docs/$'
     | '/docs/{$}.md'
     | '/r/$style/$name'
+    | '/r/theme/$file'
   id:
     | '__root__'
     | '/'
@@ -165,10 +198,13 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/template'
+    | '/theme-generator'
+    | '/theme-preview'
     | '/api/search'
     | '/docs/$'
     | '/docs/{$}.md'
     | '/r/$style/$name'
+    | '/r/theme/$file'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -180,10 +216,13 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TemplateRoute: typeof TemplateRoute
+  ThemeGeneratorRoute: typeof ThemeGeneratorRoute
+  ThemePreviewRoute: typeof ThemePreviewRoute
   ApiSearchRoute: typeof ApiSearchRoute
   DocsSplatRoute: typeof DocsSplatRoute
   DocsChar123Char125DotmdRoute: typeof DocsChar123Char125DotmdRoute
   RStyleNameRoute: typeof RStyleNameRoute
+  RThemeFileRoute: typeof RThemeFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -244,6 +283,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TemplateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/theme-generator': {
+      id: '/theme-generator'
+      path: '/theme-generator'
+      fullPath: '/theme-generator'
+      preLoaderRoute: typeof ThemeGeneratorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/theme-preview': {
+      id: '/theme-preview'
+      path: '/theme-preview'
+      fullPath: '/theme-preview'
+      preLoaderRoute: typeof ThemePreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/search': {
       id: '/api/search'
       path: '/api/search'
@@ -272,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RStyleNameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/r/theme/$file': {
+      id: '/r/theme/$file'
+      path: '/r/theme/$file'
+      fullPath: '/r/theme/$file'
+      preLoaderRoute: typeof RThemeFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -284,10 +344,13 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TemplateRoute: TemplateRoute,
+  ThemeGeneratorRoute: ThemeGeneratorRoute,
+  ThemePreviewRoute: ThemePreviewRoute,
   ApiSearchRoute: ApiSearchRoute,
   DocsSplatRoute: DocsSplatRoute,
   DocsChar123Char125DotmdRoute: DocsChar123Char125DotmdRoute,
   RStyleNameRoute: RStyleNameRoute,
+  RThemeFileRoute: RThemeFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -73,6 +73,9 @@ html > body[data-scroll-locked] {
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
+  /* 1px, kecuali di /theme-preview yang mengisi --border-width */
+  --default-border-width: var(--border-width, 1px);
+
   /* bayangan "cetak": offset tegas tanpa blur, seperti kartu di video */
   --shadow-2xs: 1px 1px 0 0 var(--shadow-color);
   --shadow-xs: 1px 1px 0 0 var(--shadow-color);

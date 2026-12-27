@@ -3,6 +3,7 @@ import {
   HeadContent,
   Link,
   Scripts,
+  useRouterState,
 } from "@tanstack/react-router";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import type * as React from "react";
@@ -59,13 +60,21 @@ function FumadocsLink({
 /** Shell HTML selalu dirender, termasuk saat root route error, jadi
  *  halaman error tetap dapat CSS, font, dan provider tema. */
 function RootDocument({ children }: { children: React.ReactNode }) {
+  // /theme-preview gets its light/dark class from /theme-generator instead.
+  const isThemePreview = useRouterState({
+    select: (state) => /^\/theme-preview\/?$/.test(state.location.pathname),
+  });
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body className="flex flex-col min-h-screen">
-        <RootProvider components={{ Link: FumadocsLink }}>
+        <RootProvider
+          components={{ Link: FumadocsLink }}
+          theme={{ enabled: !isThemePreview }}
+        >
           {children}
           <Toaster position="bottom-right" />
         </RootProvider>
