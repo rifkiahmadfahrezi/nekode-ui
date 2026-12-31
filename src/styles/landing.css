@@ -1,43 +1,48 @@
-/* Landing "neko zine" — hanya dipakai src/routes/index.tsx, semua di-scope ke .nz.
-   Di layer components supaya utility Tailwind tetap menang untuk ukuran/layout. */
+/* Landing dan halaman status "mata kucing", semua di-scope ke .nz.
+   Di layer components supaya utility Tailwind tetap menang untuk ukuran/layout.
+   Blok tanpa layer di bawah sengaja menimpa utility yang tertulis di markup. */
 @layer components {
   .nz {
-    --ink: #141312;
-    --paper: #f1ece1;
-    --ink-line: var(--ink);
-    --fg-bg: var(--brand);
-    --fg-text: var(--ink);
-    --fg-frame: transparent;
-    --inv-bg: var(--ink);
+    --ink: var(--brand-foreground); /* teks di atas bg-brand */
+    --paper: #f3f1f9;
+    --ink-line: var(--night);
+    --fg-bg: var(--iris-blue);
+    --fg-text: var(--night);
+    --inv-bg: var(--night);
     --inv-fg: var(--paper);
-    --inv-muted: #c9c1b2;
-    --inv-accent: var(--brand);
-    --ticker-bg: var(--ink);
-    --code-bg: var(--ink);
-    --code-line: var(--ink);
-    --code-muted: #a9a294;
-    --code-red: #ee5a45;
-    /* bg-grain: tekstur di atas semua konten, bukan di belakang */
-    --grain-z: 60;
-    --grain-o: 0.3;
+    --inv-muted: #bdb5d3;
+    --inv-accent: var(--iris-gold);
+    --code-bg: #15101f;
+    --code-line: var(--night);
+    --code-muted: #a79fbc;
+    --code-accent: var(--iris-gold);
+    --iris-fibers:
+      repeating-conic-gradient(
+        from 3deg,
+        rgb(255 255 255 / 20%) 0 0.5deg,
+        transparent 1.1deg 2.9deg
+      ),
+      repeating-conic-gradient(
+        rgb(27 20 40 / 16%) 0 0.4deg,
+        transparent 1.3deg 4.3deg
+      ),
+      repeating-conic-gradient(
+        from 1deg,
+        rgb(255 255 255 / 14%) 0 1.2deg,
+        transparent 2.4deg 7.1deg
+      );
+    position: relative;
+    isolation: isolate;
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
 
     .dark & {
-      --ink-line: rgb(241 236 225 / 20%);
+      --ink-line: rgb(236 232 246 / 20%);
       --fg-bg: var(--background);
       --fg-text: var(--foreground);
-      --fg-frame: var(--brand);
-      --inv-bg: var(--brand);
-      --inv-fg: var(--ink);
-      --inv-muted: #2a1410;
-      --inv-accent: var(--ink);
-      --ticker-bg: #0a0909;
-      --code-bg: #0e0d0c;
+      --inv-bg: #221e2d;
+      --code-bg: #0e0c13;
       --code-line: var(--ink-line);
-      --grain-o: 0.08;
-      --grain-blend: screen;
-      --grain-filter: invert(1);
     }
 
     :focus-visible {
@@ -46,27 +51,33 @@
     }
 
     /* type */
+    /* frasa aksen memakai lebar pupil kebalikannya */
     .serif {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-weight: 400;
-      letter-spacing: -0.015em;
+      font-family: var(--font-display);
+      font-stretch: var(--dilate-alt);
+      font-weight: 300;
     }
     .eyebrow {
       font-family: var(--font-mono);
+      font-stretch: 75%;
       font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      font-weight: 500;
     }
     .display {
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 0.9;
+      font-family: var(--font-display);
+      font-stretch: var(--dilate);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 0.92;
     }
     .display .serif {
-      letter-spacing: -0.02em;
-      line-height: 0.95;
+      font-size: 0.62em;
+      line-height: 1.1;
+
+      .dark & {
+        font-size: 1.35em;
+        line-height: 0.95;
+      }
     }
     .lede {
       color: var(--muted-foreground);
@@ -82,24 +93,24 @@
       gap: 10px;
       height: 56px;
       padding: 0 24px;
-      border: 2.5px solid var(--ink-line);
-      border-radius: 10px;
+      border: 1px solid var(--ink-line);
+      border-radius: var(--leaf-sm);
       font-weight: 600;
       font-size: 17px;
-      letter-spacing: -0.01em;
       white-space: nowrap;
-      box-shadow: 5px 5px 0 var(--shadow-color);
-      transition:
-        transform 0.08s ease,
-        box-shadow 0.08s ease;
+      box-shadow: var(--shadow-sm);
+      transition: border-radius 0.25s ease;
     }
+    /* hover: tombol berkedip ke bentuk pupil mode sebaliknya */
     .btn:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 6px 6px 0 var(--shadow-color);
+      border-radius: 28px;
+
+      .dark & {
+        border-radius: 28px 3px;
+      }
     }
     .btn:active {
-      transform: translate(3px, 3px);
-      box-shadow: 2px 2px 0 var(--shadow-color);
+      translate: 0 1px;
     }
     .btn-primary {
       background: var(--primary);
@@ -114,7 +125,6 @@
       height: 40px;
       padding: 0 14px;
       font-size: 14px;
-      box-shadow: 3px 3px 0 var(--shadow-color);
     }
 
     /* install pill */
@@ -125,11 +135,12 @@
       height: 60px;
       max-width: 100%;
       padding: 0 8px 0 24px;
-      border: 2.5px solid var(--ink-line);
+      border: 1px solid var(--ink-line);
       border-radius: 999px;
       background: var(--card);
       color: var(--foreground);
-      box-shadow: 5px 5px 0 var(--shadow-color);
+      box-shadow: var(--shadow-sm);
+      font-stretch: 75%;
       font-family: var(--font-mono);
       font-size: 15px;
       white-space: nowrap;
@@ -145,7 +156,7 @@
       gap: 10px;
       height: 44px;
       padding: 0 6px 0 16px;
-      border: 2px solid var(--input);
+      border: 1px solid var(--input);
       background: var(--background);
       box-shadow: none;
       font-size: 13.5px;
@@ -156,14 +167,13 @@
       align-items: center;
       height: 42px;
       padding: 0 16px;
-      border: 2px solid var(--primary);
+      border: 1px solid var(--primary);
       border-radius: 999px;
       background: var(--primary);
       color: var(--primary-foreground);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
       transition:
         background 0.12s,
@@ -182,36 +192,28 @@
       font-size: 12px;
     }
 
-    /* stamps */
+    /* stempel berbentuk mata: almond saat terang, bulat saat gelap */
     .stamp {
       display: inline-block;
-      padding: 8px 16px 6px;
-      border: 4px solid var(--brand);
-      border-radius: 12px;
-      background: var(--background);
-      color: var(--brand);
-      font-weight: 700;
+      padding: 0.75em 1.5em;
+      border: 2px solid var(--night);
+      border-radius: 100% 0;
+      background:
+        var(--iris-fibers),
+        radial-gradient(closest-side, var(--iris-gold) 45%, #b9c25a 100%);
+      color: var(--night);
+      font-family: var(--font-display);
+      font-stretch: var(--dilate);
+      font-weight: 800;
       font-size: 30px;
       line-height: 1;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
       white-space: nowrap;
-      box-shadow:
-        inset 0 0 0 3px var(--background),
-        inset 0 0 0 5px var(--brand);
-      mix-blend-mode: multiply;
 
       .dark & {
-        mix-blend-mode: normal;
+        border-color: transparent;
+        border-radius: 50%;
+        box-shadow: 0 0 60px -8px var(--iris-gold);
       }
-    }
-    .stamp-lg {
-      padding: 12px 24px 8px;
-      border-width: 6px;
-      border-radius: 16px;
-      box-shadow:
-        inset 0 0 0 4px var(--background),
-        inset 0 0 0 7px var(--brand);
     }
 
     /* ticker */
@@ -221,25 +223,23 @@
       align-items: center;
       height: 60px;
       overflow: hidden;
-      background: var(--ticker-bg);
+      background: var(--night);
       color: var(--paper);
-      border-block: 2.5px solid var(--ink-line);
     }
     .ticker-track {
       flex-shrink: 0;
       white-space: nowrap;
-      font-family: var(--font-mono);
-      font-size: 17px;
+      font-family: var(--font-display);
+      font-stretch: var(--dilate);
+      font-size: 22px;
       font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
       animation: nz-tick 60s linear infinite;
     }
     .ticker-track span {
       padding-right: 22px;
     }
     .ticker-track i {
-      color: var(--code-red);
+      color: var(--code-accent);
       font-style: normal;
     }
 
@@ -247,26 +247,28 @@
     .card {
       position: relative;
       background: var(--card);
-      border: 3px solid var(--ink-line);
-      border-radius: 12px;
-      box-shadow: 6px 6px 0 var(--shadow-color);
-      transition:
-        transform 0.15s ease,
-        box-shadow 0.15s ease;
+      border: 1px solid var(--ink-line);
+      border-radius: var(--leaf);
+      box-shadow: var(--shadow-md);
+      transition: box-shadow 0.2s ease;
     }
     .card.lift:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 8px 8px 0 var(--shadow-color);
+      box-shadow: var(--shadow-xl);
     }
     .card.inv {
       background: var(--inv-bg);
       color: var(--inv-fg);
     }
     .card h3 {
-      font-size: 28px;
+      font-family: var(--font-display);
+      font-stretch: var(--dilate);
+      font-size: 34px;
       font-weight: 700;
-      letter-spacing: -0.03em;
       line-height: 1.05;
+
+      .dark & {
+        font-size: 24px;
+      }
     }
     .card p {
       color: var(--muted-foreground);
@@ -283,9 +285,9 @@
       overflow: hidden;
       background: var(--card);
       color: var(--foreground);
-      border: 3px solid var(--ink-line);
-      border-radius: 14px;
-      box-shadow: 12px 12px 0 var(--shadow-color);
+      border: 1px solid var(--ink-line);
+      border-radius: var(--leaf);
+      box-shadow: var(--shadow-xl);
     }
     .winbar {
       display: flex;
@@ -293,18 +295,17 @@
       gap: 8px;
       height: 44px;
       padding: 0 16px;
-      border-bottom: 2.5px solid var(--ink-line);
+      border-bottom: 1px solid var(--ink-line);
       background: var(--muted);
     }
     .dot {
-      width: 13px;
-      height: 13px;
-      border: 2px solid var(--ink-line);
+      width: var(--pupil-w);
+      height: var(--pupil-h);
       border-radius: 50%;
+      background: var(--input);
     }
     .dot.r {
       background: var(--brand);
-      border-color: var(--brand);
     }
     .term {
       background: var(--code-bg);
@@ -315,7 +316,7 @@
     }
     .term .ok,
     .code .k {
-      color: var(--code-red);
+      color: var(--code-accent);
       font-weight: 700;
     }
     .term .dim,
@@ -326,7 +327,7 @@
       display: inline-block;
       width: 10px;
       height: 18px;
-      background: var(--code-red);
+      background: var(--code-accent);
       vertical-align: -3px;
       animation: nz-blink 1.1s steps(1) infinite;
     }
@@ -338,7 +339,7 @@
       white-space: pre;
     }
     .code .s {
-      color: #e9d9b8;
+      color: #8fd9bd;
     }
 
     /* form bits */
@@ -359,14 +360,14 @@
     .input {
       height: 46px;
       padding: 0 14px;
-      border: 2.5px solid var(--input);
+      border: 1px solid var(--input);
       background: var(--card);
       font-size: 15px;
     }
     .mini {
       height: 44px;
       padding: 0 12px;
-      border: 2px solid var(--input);
+      border: 1px solid var(--input);
       background: var(--background);
       font-size: 14px;
     }
@@ -376,8 +377,8 @@
     .input.focus {
       border-color: var(--ink-line);
       box-shadow:
-        0 0 0 3px var(--card),
-        0 0 0 6px var(--brand);
+        0 0 0 2px var(--card),
+        0 0 0 4px var(--brand);
     }
     .input.err {
       border-color: var(--destructive);
@@ -387,7 +388,7 @@
       align-items: center;
       height: 26px;
       padding: 0 8px 0 10px;
-      border: 2px solid var(--ink-line);
+      border: 1px solid var(--ink-line);
       border-radius: 7px;
       background: var(--muted);
       font-size: 13px;
@@ -399,7 +400,7 @@
       justify-content: center;
       width: 30px;
       height: 26px;
-      border: 2px solid var(--input);
+      border: 1px solid var(--input);
       border-radius: 6px;
       background: var(--card);
       color: var(--muted-foreground);
@@ -410,12 +411,38 @@
 
     /* form generator section */
     .fg {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       background: var(--fg-bg);
       color: var(--fg-text);
     }
-    .fg-frame {
-      border: 4px solid var(--fg-frame);
-      border-radius: 20px;
+    /* mata kedua: biru, seperti kucing odd-eyed */
+    .fg::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      left: 72%;
+      width: 1800px;
+      aspect-ratio: 1;
+      translate: -50% -38%;
+      border-radius: 50%;
+      opacity: 0.7;
+      background:
+        radial-gradient(50% 50%, transparent 40%, var(--fg-bg) 100%),
+        var(--iris-fibers);
+    }
+    .dark & .fg::before {
+      opacity: 1;
+      background:
+        radial-gradient(
+          closest-side,
+          var(--fg-bg) 52%,
+          transparent 60% 64%,
+          var(--fg-bg) 92%
+        ),
+        var(--iris-fibers), #3f6fd6;
     }
     .fg .lede {
       color: var(--fg-text);
@@ -426,13 +453,12 @@
       gap: 8px;
       height: 38px;
       padding: 0 14px;
-      border: 2.5px solid var(--ink-line);
+      border: 1px solid var(--ink-line);
       border-radius: 999px;
       font-family: var(--font-mono);
+      font-stretch: 75%;
       font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      font-weight: 500;
     }
     .fg-step b {
       display: inline-flex;
@@ -444,11 +470,6 @@
       background: var(--fg-text);
       color: var(--fg-bg);
       font-size: 12px;
-
-      .dark & {
-        background: var(--brand);
-        color: var(--ink);
-      }
     }
     .side-item {
       display: flex;
@@ -476,7 +497,7 @@
       align-items: center;
       height: 36px;
       padding: 0 14px;
-      border: 2px solid var(--ink-line);
+      border: 1px solid var(--ink-line);
       border-radius: 8px;
       background: var(--card);
       font-size: 14px;
@@ -496,7 +517,7 @@
       display: inline-flex;
       height: 36px;
       overflow: hidden;
-      border: 2px solid var(--ink-line);
+      border: 1px solid var(--ink-line);
       border-radius: 8px;
     }
     .seg span {
@@ -509,7 +530,7 @@
     .canvas-field {
       position: relative;
       padding: 16px 16px 16px 40px;
-      border: 2px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--card);
     }
@@ -527,9 +548,9 @@
 
     /* how it works */
     .stepnum {
-      font-family: var(--font-mono);
+      font-family: var(--font-display);
+      font-stretch: var(--dilate);
       font-weight: 800;
-      letter-spacing: -0.04em;
       line-height: 0.85;
     }
     .tree {
@@ -555,95 +576,35 @@
       font-style: normal;
     }
 
-    /* tickets */
+    /* tiket komponen */
     .ticket {
-      --ticket-line: var(--ink-line);
-      position: relative;
       display: flex;
       flex-direction: column;
       background: var(--card);
-      border: 3px solid var(--ticket-line);
-      border-radius: 12px;
-      box-shadow: 6px 6px 0 var(--shadow-color);
+      border: 1px solid var(--ink-line);
+      border-radius: var(--leaf);
+      box-shadow: var(--shadow-md);
       transition:
-        rotate 0.18s ease,
-        translate 0.18s ease,
-        box-shadow 0.18s ease;
-      /* Lubang menembus badan dan bayangan. Area mask dilebihkan 20px di tiap
-         sisi, jadi lingkaran utuh tanpa sambungan di tepi kupon. */
-      mask:
-        radial-gradient(circle at 20px 96px, transparent 7.75px, #000 8.25px),
-        radial-gradient(
-          circle at calc(100% - 20px) 96px,
-          transparent 7.75px,
-          #000 8.25px
-        );
-      mask-position: -20px -20px;
-      mask-size: calc(100% + 40px) calc(100% + 40px);
-      mask-clip: no-clip;
-      mask-composite: intersect;
-
-      .dark & {
-        /* versi solid dari --ink-line, supaya tumpukan garis tidak dobel */
-        --ticket-line: color-mix(in srgb, var(--paper) 20%, var(--card));
-      }
-    }
-    .ticket::before,
-    .ticket::after {
-      content: "";
-      position: absolute;
-      top: 62px;
-      width: 22px;
-      height: 22px;
-      border: 3px solid var(--ticket-line);
-      border-radius: 50%;
-    }
-    .ticket::before {
-      left: -14px;
-      clip-path: inset(0 0 0 50%);
-    }
-    .ticket::after {
-      right: -14px;
-      clip-path: inset(0 50% 0 0);
+        border-radius 0.25s ease,
+        box-shadow 0.25s ease;
     }
     .ticket .perf {
-      border-top: 2.5px dashed var(--border);
-      clip-path: inset(0 9px); /* jangan menimpa cincin lubang */
-    }
-    .ticket:nth-child(8n + 1) {
-      rotate: -1.6deg;
-    }
-    .ticket:nth-child(8n + 2) {
-      rotate: 1.2deg;
-    }
-    .ticket:nth-child(8n + 3) {
-      rotate: -0.7deg;
-    }
-    .ticket:nth-child(8n + 4) {
-      rotate: 1.9deg;
-    }
-    .ticket:nth-child(8n + 5) {
-      rotate: 1.4deg;
-    }
-    .ticket:nth-child(8n + 6) {
-      rotate: -1.9deg;
-    }
-    .ticket:nth-child(8n + 7) {
-      rotate: 0.8deg;
-    }
-    .ticket:nth-child(8n + 8) {
-      rotate: -1.2deg;
+      border-top: 1px solid var(--border);
     }
     .ticket:hover {
-      rotate: 0deg;
-      translate: -2px -2px;
-      box-shadow: 8px 8px 0 var(--shadow-color);
+      border-radius: 28px;
+      box-shadow: var(--shadow-xl);
+
+      .dark & {
+        border-radius: 28px 3px;
+      }
     }
 
     /* footer */
     .logo {
-      font-weight: 700;
-      letter-spacing: -0.04em;
+      font-family: var(--font-display);
+      font-stretch: var(--dilate);
+      font-weight: 800;
       white-space: nowrap;
     }
     .logo b {
@@ -683,5 +644,246 @@
     50% {
       opacity: 0;
     }
+  }
+}
+
+/* ---- Tanpa layer: menimpa utility di markup ---- */
+
+/* Hero adalah mata: section = iris, blok teks = pupil. */
+.nz > section:first-child {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: 88px;
+
+  > :first-child {
+    /* di dalam pupil selalu malam */
+    --background: #15101f;
+    --foreground: #f3f1f9;
+    --muted-foreground: #c6bfda;
+    --card: #2a2139;
+    --primary: var(--iris-gold);
+    --primary-foreground: var(--night);
+    --brand: var(--iris-gold);
+    --ring: var(--iris-gold);
+    --input: rgb(236 232 246 / 26%);
+    --ink-line: rgb(236 232 246 / 26%);
+    position: relative;
+    color: var(--foreground);
+
+    > * {
+      max-width: min(100%, 540px);
+    }
+    /* pupil */
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      left: 50%;
+      width: min(840px, 190vw);
+      height: 1240px;
+      max-width: none;
+      translate: -50% -50%;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='%2315101f' d='M50 0C116 30 116 70 50 100C-16 70-16 30 50 0Z'/%3E%3C/svg%3E")
+        center / 100% 100% no-repeat;
+      animation: nz-narrow 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+    }
+    /* iris */
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: -2;
+      top: 50%;
+      left: 50%;
+      width: max(2600px, 100vw);
+      height: 1500px;
+      max-width: none;
+      translate: -50% -50%;
+      background:
+        var(--iris-fibers),
+        radial-gradient(
+          circle,
+          #ffd257 300px,
+          #f2b233 460px,
+          #a9b95a 640px,
+          #3f9a76 860px,
+          #1c6a5c 1150px
+        );
+      mask: linear-gradient(#000 64%, transparent 96%);
+    }
+  }
+}
+
+.dark .nz > section:first-child > :first-child {
+  --background: #08070b;
+
+  > * {
+    max-width: min(100%, 720px);
+  }
+  &::before {
+    width: 1000px;
+    height: 1000px;
+    border-radius: 50%;
+    background: #08070b;
+    box-shadow: 0 0 40px 26px #08070b;
+    animation-name: nz-dilate;
+  }
+  /* pupil melebar: iris tinggal cincin tipis yang berpendar */
+  &::after {
+    background:
+      radial-gradient(circle, transparent 540px, #08070b 800px),
+      var(--iris-fibers),
+      radial-gradient(
+        circle,
+        #ffc94a 500px,
+        #e0a93a 560px,
+        #3fae90 660px,
+        #1b4a6b 780px,
+        #08070b 860px
+      );
+  }
+}
+
+.nz {
+  h2.display {
+    font-size: clamp(3.75rem, 9.4vw, 9.5rem);
+
+    .dark & {
+      font-size: clamp(2.1rem, 5vw, 4.75rem);
+    }
+  }
+  .display {
+    .dark & {
+      line-height: 1;
+    }
+  }
+  h1.display .serif {
+    font-size: 0.5em;
+
+    .dark & {
+      font-size: 1.35em;
+    }
+  }
+  h1.display {
+    font-size: clamp(4rem, 8vw, 7rem);
+
+    .dark & {
+      font-size: clamp(2.2rem, 5vw, 4.25rem);
+    }
+  }
+
+  .logo {
+    .dark & {
+      font-size: clamp(2rem, 8vw, 7.25rem);
+    }
+  }
+  /* huruf neko tidak boleh menimpa footer */
+  > section:last-of-type {
+    overflow: hidden;
+  }
+
+  /* garis cetak tebal jadi garis tipis */
+  [class*="border-[3px]"],
+  [class*="border-[2.5px]"] {
+    border-width: 1px;
+  }
+  [class*="border-t-[3px]"],
+  [class*="border-t-[2.5px]"] {
+    border-top-width: 1px;
+  }
+  [class*="border-b-[2.5px]"] {
+    border-bottom-width: 1px;
+  }
+  [class*="border-r-[2.5px]"] {
+    border-right-width: 1px;
+  }
+
+  [class*="border-[3px]"] {
+    border-radius: var(--leaf);
+    box-shadow: var(--shadow-md);
+  }
+  [class*="rounded-b-[9px]"] {
+    border-radius: 0 0 27px 2px;
+
+    .dark & {
+      border-radius: 0 0 27px 27px;
+    }
+  }
+  [class*="rounded-t-[9px]"] {
+    border-radius: 27px 2px 0 0;
+
+    .dark & {
+      border-radius: 27px 27px 0 0;
+    }
+  }
+  [class*="rounded-[10px]"] {
+    border-radius: var(--leaf-sm);
+  }
+}
+
+/* Layar sempit: pupil mengikuti tinggi teks supaya iris tetap terlihat. */
+@media (max-width: 767px) {
+  .nz > section:first-child > :first-child {
+    &::before {
+      width: 124vw;
+      height: 136%;
+    }
+    &::after {
+      width: 260vw;
+      height: 170%;
+      background:
+        var(--iris-fibers),
+        radial-gradient(#ffd257 25%, #f2b233 36%, #a9b95a 48%, #3f9a76 68%);
+    }
+  }
+}
+@media (max-width: 1099px) {
+  .dark .nz > section:first-child > :first-child {
+    &::before {
+      width: 104vw;
+      height: 112%;
+      box-shadow: 0 0 14px 6px #08070b;
+    }
+    &::after {
+      background:
+        radial-gradient(closest-side, transparent 48%, #08070b 82%),
+        var(--iris-fibers),
+        radial-gradient(
+          closest-side,
+          #ffc94a 42%,
+          #e0a93a 52%,
+          #3fae90 64%,
+          #1b4a6b 78%
+        );
+    }
+  }
+}
+
+/* Stempel "Stop." turun ke bawah judul saat tidak ada ruang di sampingnya. */
+@media (max-width: 1023px) {
+  .nz h2 + .stamp {
+    position: relative;
+    inset: auto;
+    margin-top: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nz > section:first-child > :first-child::before {
+    animation: none;
+  }
+}
+
+/* Dua nama berbeda, jadi ganti mode memutar ulang gerak pupil. */
+@keyframes nz-narrow {
+  from {
+    scale: 1.7 1;
+  }
+}
+@keyframes nz-dilate {
+  from {
+    scale: 0.3 1;
   }
 }
