@@ -1,0 +1,92 @@
+/* Chrome situs di luar landing: nav, docs, dan judul halaman alat.
+   Tidak menyentuh /theme-preview, yang harus tampil seperti proyek pengguna. */
+
+/* judul: lebar huruf mengikuti pupil */
+#nd-page > h1,
+#nd-page .prose :where(h2, h3),
+#nd-home-layout h1:not(.display) {
+  font-family: var(--font-display);
+  font-stretch: var(--dilate);
+  letter-spacing: -0.01em;
+}
+#nd-page > h1,
+#nd-home-layout h1:not(.display) {
+  font-weight: 800;
+  line-height: 1;
+}
+#nd-page > h1 {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  overflow-wrap: anywhere;
+}
+#nd-home-layout h1:not(.display) {
+  margin-bottom: 0.5rem;
+  font-size: clamp(2.5rem, 4.5vw, 3.75rem);
+}
+#nd-page .prose :where(h2) {
+  font-size: 2rem;
+  font-weight: 700;
+}
+#nd-page .prose :where(h3) {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.dark {
+  #nd-page > h1 {
+    font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  }
+  #nd-home-layout h1:not(.display) {
+    font-size: clamp(1.75rem, 3.2vw, 2.6rem);
+  }
+  #nd-page .prose :where(h2) {
+    font-size: 1.5rem;
+  }
+  #nd-page .prose :where(h3) {
+    font-size: 1.1rem;
+  }
+}
+
+/* sidebar: halaman aktif ditandai pupil */
+#nd-sidebar,
+#nd-sidebar-mobile,
+#nd-toc {
+  --color-fd-primary: var(--brand);
+}
+#nd-sidebar-mobile {
+  background-color: var(--sidebar);
+  color: var(--sidebar-foreground);
+}
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] {
+  border-radius: var(--leaf-sm);
+  font-weight: 600;
+
+  &::before {
+    inset-block: 50% auto;
+    inset-inline-start: calc(10px - var(--pupil-w) / 2);
+    width: var(--pupil-w);
+    height: var(--pupil-h);
+    border-radius: 50%;
+    translate: 0 -50%;
+  }
+}
+
+/* nav atas: tautan aktif */
+#nd-nav a[data-active="true"] {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+#nd-page [data-card="true"] {
+  border-radius: var(--leaf);
+  box-shadow: var(--shadow-sm);
+}
+#nd-page .prose a:not([data-card]) {
+  text-decoration-color: var(--brand);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* kontrol tersegmentasi (Preview/Source, Light/Dark): pilihan aktif terisi penuh */
+#nd-home-layout button.aria-pressed\:bg-background[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}

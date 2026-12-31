@@ -5,12 +5,33 @@
 @import "shadcn/tailwind.css";
 @import "./landing.css";
 
-/* nekode "neko zine" — fonts
-   pnpm add @fontsource-variable/space-grotesk @fontsource-variable/jetbrains-mono @fontsource/instrument-serif */
-@import "@fontsource-variable/space-grotesk";
-@import "@fontsource-variable/jetbrains-mono";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
+@import "./site.css";
+
+/* Font variabel dengan sumbu lebar (wdth). Lisensi OFL ada di ./fonts. */
+@font-face {
+  font-family: "Anybody";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  src: url("./fonts/anybody.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  src: url("./fonts/instrument-sans.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Martian Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  src: url("./fonts/martian-mono.woff2") format("woff2");
+}
 
 @custom-variant dark (&:is(.dark *));
 
@@ -24,11 +45,11 @@ html > body[data-scroll-locked] {
 }
 
 @theme inline {
-  --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
-  --font-serif:
-    "Instrument Serif", ui-serif, Georgia, serif; /* dipakai italic untuk aksen: <em class="font-serif italic"> */
+  --font-display: "Anybody", var(--font-sans);
+  --font-mono: "Martian Mono", ui-monospace, monospace;
+  --font-serif: var(--font-display);
 
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
@@ -76,103 +97,130 @@ html > body[data-scroll-locked] {
   /* 1px, kecuali di /theme-preview yang mengisi --border-width */
   --default-border-width: var(--border-width, 1px);
 
-  /* bayangan "cetak": offset tegas tanpa blur, seperti kartu di video */
-  --shadow-2xs: 1px 1px 0 0 var(--shadow-color);
-  --shadow-xs: 1px 1px 0 0 var(--shadow-color);
-  --shadow-sm: 2px 2px 0 0 var(--shadow-color);
-  --shadow: 3px 3px 0 0 var(--shadow-color);
-  --shadow-md: 4px 4px 0 0 var(--shadow-color);
-  --shadow-lg: 6px 6px 0 0 var(--shadow-color);
-  --shadow-xl: 8px 8px 0 0 var(--shadow-color);
-  --shadow-2xl: 12px 12px 0 0 var(--shadow-color);
+  /* Light: bayangan siang, pendek dan tepat di bawah. Dark: pendar mata. */
+  --shadow-2xs: var(--cast-xs);
+  --shadow-xs: var(--cast-xs);
+  --shadow-sm: var(--cast-sm);
+  --shadow: var(--cast-sm);
+  --shadow-md: var(--cast-md);
+  --shadow-lg: var(--cast-md);
+  --shadow-xl: var(--cast-lg);
+  --shadow-2xl: var(--cast-lg);
 }
 
+/* "Mata kucing". Pupil kucing menyempit saat terang dan melebar saat gelap,
+   jadi mode mengubah bentuk, bukan cuma warna: lebar huruf (--dilate),
+   sudut (--radius, --leaf), penanda (--pupil-*), dan bayangan (--cast-*). */
 :root {
-  --background: oklch(0.944 0.016 86.4); /* paper   #F1ECE1 */
-  --foreground: oklch(0.187 0.003 67.7); /* ink     #141312 */
-  --card: oklch(0.977 0.009 84.6); /* #FAF7F1 */
-  --card-foreground: oklch(0.187 0.003 67.7);
-  --popover: oklch(0.977 0.009 84.6);
-  --popover-foreground: oklch(0.187 0.003 67.7);
-  --primary: oklch(0.187 0.003 67.7); /* ink */
-  --primary-foreground: oklch(0.944 0.016 86.4); /* paper */
-  --secondary: oklch(0.905 0.022 85.9); /* paper-2 #E6DFD0 */
-  --secondary-foreground: oklch(0.187 0.003 67.7);
-  --muted: oklch(0.905 0.022 85.9);
-  --muted-foreground: oklch(0.481 0.014 79.7); /* #625D55 — 4.9:1 di muted */
-  --accent: oklch(0.905 0.022 85.9);
-  --accent-foreground: oklch(0.187 0.003 67.7);
-  --destructive: oklch(
-    0.5 0.182 29.5
-  ); /* crimson #B42318, beda dari merah brand */
-  --border: oklch(0.839 0.029 84.6); /* #D3C9B5 */
-  --input: oklch(0.751 0.034 85.5); /* #B8AD96 */
-  --ring: oklch(0.614 0.204 31); /* stamp red — focus ring merah */
-  --brand: oklch(0.614 0.204 31); /* stamp red #E5412B */
-  --brand-foreground: oklch(1 0 0);
-  --chart-1: oklch(0.614 0.204 31);
-  --chart-2: oklch(0.187 0.003 67.7);
-  --chart-3: oklch(0.466 0.155 30.8);
-  --chart-4: oklch(0.628 0.019 84.6);
-  --chart-5: oklch(0.751 0.034 85.5);
-  --radius: 0.75rem;
-  --shadow-color: oklch(0.187 0.003 67.7);
-  --sidebar: oklch(0.923 0.019 86.1);
-  --sidebar-foreground: oklch(0.187 0.003 67.7);
-  --sidebar-primary: oklch(0.614 0.204 31);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.872 0.026 84.6);
-  --sidebar-accent-foreground: oklch(0.187 0.003 67.7);
-  --sidebar-border: oklch(0.839 0.029 84.6);
-  --sidebar-ring: oklch(0.614 0.204 31);
+  --background: #e4e1ef;
+  --foreground: #1b1428;
+  --card: #f3f1f9;
+  --card-foreground: #1b1428;
+  --popover: #f8f7fc;
+  --popover-foreground: #1b1428;
+  --primary: #1b1428;
+  --primary-foreground: #f3f1f9;
+  --secondary: #d6d1e6;
+  --secondary-foreground: #1b1428;
+  --muted: #d6d1e6;
+  --muted-foreground: #554c6b;
+  --accent: #d6d1e6;
+  --accent-foreground: #1b1428;
+  --destructive: #b3123f;
+  --border: #bdb5d3;
+  --input: #8f86ab;
+  --ring: #0b6a4c;
+  --brand: #0b6a4c;
+  --brand-foreground: #f3f1f9;
+  --chart-1: #0b6a4c;
+  --chart-2: #f2a31b;
+  --chart-3: #1b1428;
+  --chart-4: #5b8def;
+  --chart-5: #8f86ab;
+  --sidebar: #dcd8ea;
+  --sidebar-foreground: #1b1428;
+  --sidebar-primary: #0b6a4c;
+  --sidebar-primary-foreground: #f3f1f9;
+  --sidebar-accent: #cbc4df;
+  --sidebar-accent-foreground: #1b1428;
+  --sidebar-border: #bdb5d3;
+  --sidebar-ring: #0b6a4c;
+  --radius: 0.5rem;
+
+  --dilate: 62%;
+  --dilate-alt: 135%;
+  --leaf: 28px 3px;
+  --leaf-sm: 14px 2px;
+  --pupil-w: 4px;
+  --pupil-h: 15px;
+  --night: #1b1428;
+  --iris-gold: #ffc23d;
+  --iris-green: #2f8f6b;
+  --iris-blue: #a9c8ff;
+  --cast-xs: 0 1px 0 0 rgb(27 20 40 / 14%);
+  --cast-sm: 0 5px 5px -4px rgb(27 20 40 / 38%);
+  --cast-md: 0 12px 12px -9px rgb(27 20 40 / 50%);
+  --cast-lg: 0 26px 26px -20px rgb(27 20 40 / 62%);
 }
 
 .dark {
-  --background: oklch(0.187 0.003 67.7); /* ink — adegan terminal */
-  --foreground: oklch(0.944 0.016 86.4);
-  --card: oklch(0.228 0.005 67.6);
-  --card-foreground: oklch(0.944 0.016 86.4);
-  --popover: oklch(0.228 0.005 67.6);
-  --popover-foreground: oklch(0.944 0.016 86.4);
-  --primary: oklch(0.944 0.016 86.4);
-  --primary-foreground: oklch(0.187 0.003 67.7);
-  --secondary: oklch(0.275 0.007 67.5);
-  --secondary-foreground: oklch(0.944 0.016 86.4);
-  --muted: oklch(0.275 0.007 67.5);
-  --muted-foreground: oklch(0.714 0.021 84.6); /* #A9A294 */
-  --accent: oklch(0.275 0.007 67.5);
-  --accent-foreground: oklch(0.944 0.016 86.4);
-  --destructive: oklch(0.694 0.162 29.9);
-  --border: oklch(0.944 0.016 86.4 / 12%);
-  --input: oklch(0.944 0.016 86.4 / 18%);
-  --ring: oklch(0.659 0.187 30.7);
-  --brand: oklch(0.659 0.187 30.7); /* #EE5A45 */
-  --brand-foreground: oklch(0.187 0.003 67.7);
-  --chart-1: oklch(0.659 0.187 30.7);
-  --chart-2: oklch(0.944 0.016 86.4);
-  --chart-3: oklch(0.741 0.126 30.5);
-  --chart-4: oklch(0.714 0.021 84.6);
-  --chart-5: oklch(0.512 0.014 79.7);
-  --shadow-color: oklch(0 0 0 / 65%);
-  --sidebar: oklch(0.209 0.004 84.6);
-  --sidebar-foreground: oklch(0.944 0.016 86.4);
-  --sidebar-primary: oklch(0.659 0.187 30.7);
-  --sidebar-primary-foreground: oklch(0.187 0.003 67.7);
-  --sidebar-accent: oklch(0.275 0.007 67.5);
-  --sidebar-accent-foreground: oklch(0.944 0.016 86.4);
-  --sidebar-border: oklch(0.944 0.016 86.4 / 12%);
-  --sidebar-ring: oklch(0.659 0.187 30.7);
+  --background: #08070b;
+  --foreground: #ece8f6;
+  --card: #131119;
+  --card-foreground: #ece8f6;
+  --popover: #17141f;
+  --popover-foreground: #ece8f6;
+  --primary: #ece8f6;
+  --primary-foreground: #1b1428;
+  --secondary: #221e2d;
+  --secondary-foreground: #ece8f6;
+  --muted: #221e2d;
+  --muted-foreground: #a79fbc;
+  --accent: #221e2d;
+  --accent-foreground: #ece8f6;
+  --destructive: #ff7d8f;
+  --border: rgb(236 232 246 / 14%);
+  --input: rgb(236 232 246 / 26%);
+  --ring: #ffc94a;
+  --brand: #ffc94a;
+  --brand-foreground: #1b1428;
+  --chart-1: #ffc94a;
+  --chart-2: #4fd1b5;
+  --chart-3: #ece8f6;
+  --chart-4: #8fb4ff;
+  --chart-5: #a79fbc;
+  --sidebar: #0e0c13;
+  --sidebar-foreground: #ece8f6;
+  --sidebar-primary: #ffc94a;
+  --sidebar-primary-foreground: #1b1428;
+  --sidebar-accent: #221e2d;
+  --sidebar-accent-foreground: #ece8f6;
+  --sidebar-border: rgb(236 232 246 / 14%);
+  --sidebar-ring: #ffc94a;
+  --radius: 1rem;
+
+  --dilate: 118%;
+  --dilate-alt: 56%;
+  --leaf: 28px;
+  --leaf-sm: 14px;
+  --pupil-w: 11px;
+  --pupil-h: 11px;
+  --cast-xs: 0 0 0 0 transparent;
+  --cast-sm: 0 0 18px -6px rgb(255 201 74 / 28%);
+  --cast-md: 0 0 34px -10px rgb(255 201 74 / 34%);
+  --cast-lg:
+    0 0 0 1px rgb(255 201 74 / 22%), 0 0 90px -20px rgb(255 201 74 / 40%);
 }
 
 /* Fumadocs: shadcn.css sudah memetakan --color-fd-* ke token di atas.
-   Di sini cuma aksen "neko zine": brand merah untuk state aktif + callout senada. */
+   Di sini cuma warna callout dan diff. */
 @theme {
   --color-fd-info: var(--chart-4);
   --color-fd-warning: oklch(0.72 0.14 70);
   --color-fd-error: var(--destructive);
   --color-fd-success: oklch(0.6 0.12 150);
   --color-fd-idea: var(--brand);
-  --color-fd-overlay: oklch(0.187 0.003 67.7 / 25%);
+  --color-fd-overlay: rgb(8 7 11 / 45%);
   --color-fd-diff-remove: color-mix(
     in oklch,
     var(--destructive) 12%,
@@ -181,51 +229,6 @@ html > body[data-scroll-locked] {
   --color-fd-diff-remove-symbol: var(--destructive);
   --color-fd-diff-add: oklch(0.6 0.12 150 / 12%);
   --color-fd-diff-add-symbol: oklch(0.6 0.12 150);
-}
-
-/* link aktif sidebar & TOC pakai stamp red, bukan ink */
-#nd-sidebar,
-#nd-sidebar-mobile,
-#nd-toc {
-  --color-fd-primary: var(--brand);
-}
-
-#nd-sidebar-mobile {
-  background-color: var(--sidebar);
-  color: var(--sidebar-foreground);
-}
-
-/* Card docs ikut bayangan cetak (codeblock sudah shadow-sm).
-   ="true" = <Card>; anchor heading fumadocs juga punya data-card="" — jangan kena. */
-#nd-page [data-card="true"] {
-  box-shadow: var(--shadow-sm);
-}
-
-/* underline link prose: stamp red */
-#nd-page .prose a:not([data-card]) {
-  text-decoration-color: var(--brand);
-  text-underline-offset: 3px;
-}
-
-#nd-page .prose :where(h1, h2, h3) {
-  letter-spacing: -0.02em;
-}
-
-/* Tekstur kertas opsional: <section class="bg-grain"> */
-@utility bg-grain {
-  position: relative;
-  isolation: isolate;
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: var(--grain-z, -1);
-    pointer-events: none;
-    opacity: var(--grain-o, 0.18);
-    mix-blend-mode: var(--grain-blend, multiply);
-    filter: var(--grain-filter, none);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
 }
 
 @layer base {
